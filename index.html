@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Investment Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">PORT PRIME<span> ADMIN</span></div>
+    <ul class="menu">
+
+        <li><a href="#dashboard" onclick="showSection('dashboard')">Dashboard</a></li>
+
+        <!-- USERS -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Users ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('users')">View All Users</li>
+                <li onclick="showSection('searchUsername')">Search by Username</li>
+                <li onclick="showSection('userProfileView')">View User Profile Details</li>
+                <li onclick="showSection('activeInvestments')">Active Investment</li>
+                <li onclick="showSection('verifyKYC')">Verify KYC</li>
+            </ul>
+        </li>
+
+        <!-- DEPOSITS -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Deposits ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('deposits')">All Deposit Requests</li>
+                <li onclick="showSection('approveDeposits')">Approve Deposit</li>
+            </ul>
+        </li>
+
+        <!-- WITHDRAWALS -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Withdrawals ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('withdrawals')">View Requests</li>
+                <li onclick="showSection('approveWithdrawals')">Approve Withdrawal</li>
+            </ul>
+        </li>
+      <!-- INVESTMENT PLANS -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Plans ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('plans')">Create & Edit Plan</li>
+            </ul>
+        </li>
+
+        <!-- TRANSACTIONS -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Transactions ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('transactions')">All Transactions</li>
+            </ul>
+        </li>
+
+        <!-- REFERRAL -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Referral ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('referrals')">Set Referral %</li>
+            </ul>
+        </li>
+
+        <!-- SETTINGS -->
+        <li class="dropdown">
+            <div class="dropdown-btn">Settings ▾</div>
+            <ul class="submenu">
+                <li onclick="showSection('settings')">Site Settings</li>
+            </ul>
+        </li>
+
+    </ul>
+</div>
+
+
+
+<!-- main started here -->
+<div class="main">
+
+    <div class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <input type="text" placeholder="Search...">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboard" class="section active">
+        <div class="cards">
+            <div class="card green"><h3>Total Users</h3><p id="totalUsers">0</p></div>
+            <div class="card blue"><h3>Total Deposits</h3><p>$25,400</p></div>
+            <div class="card yellow"><h3>Pending Withdrawals</h3><p>$3,200</p></div>
+            <div class="card red"><h3>Active Investments</h3><p>84</p></div>
+        </div>
+
+        <div class="transactions-box">
+            <h3>Latest Transactions</h3>
+            <table>
+                <thead>
+                    <tr><th>User</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody id="latestTransactions"></tbody>
+            </table>
+        </div>
+
+           <div class="chart-box">
+           <h2>Deposit & Withdrawal Statistics</h2>
+           <canvas id="financeChart"></canvas>
+    </div>
+
+</div>
+
+<!-- USERS SECTION -->
+<div id="users" class="section">
+        <h3>All Users</h3>
+        <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Balance</th><th>Status</th></tr></thead>
+            <tbody id="userTable"></tbody>
+        </table>
+</div>
+
+
+
+<!-- SEARCH BY USERNAME -->
+<div id="searchUsername" class="section">
+    <h3>Search Users by Username</h3>
+
+    <!-- Search Input -->
+    <div class="search-box">
+        <input type="text" id="usernameInput" placeholder="Enter username..." onkeyup="searchByUsername()">
+        <button onclick="searchByUsername()">Search</button>
+    </div>
+
+    <!-- Results Table -->
+    <div class="results-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="usernameResults">
+                <!-- Search results will be injected here -->
+            </tbody>
+        </table>
+        <p id="noResults" style="display:none; margin-top:10px; color:#ef4444;">No users found</p>
+    </div>
+</div>
+
+
+
+<!-- USER PROFILE DETAILS -->
+<div id="userProfileView" class="section">
+    <h3>View User Profile</h3>
+
+    <!-- Search by Username -->
+    <div class="search-box">
+        <input id="searchUsernameInput" placeholder="Enter username">
+        <button onclick="searchByUsername()">Search</button>
+    </div>
+
+    <!-- User Info Cards -->
+    <div class="cards" id="profileCards">
+        <div class="card green">
+            <h3>Balance</h3>
+            <p id="detailBalance">$0</p>
+        </div>
+        <div class="card blue">
+            <h3>Active Investments</h3>
+            <p id="detailInvestments">0</p>
+        </div>
+        <div class="card yellow">
+            <h3>Status</h3>
+            <p id="detailStatus">N/A</p>
+        </div>
+        <div class="card red">
+            <h3>Email</h3>
+            <p id="detailEmail">N/A</p>
+        </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="transactions-box">
+        <h3>User Transactions</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="userTransactionTable">
+                <tr><td colspan="4">No transactions yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-box">
+        <h3>Admin Actions</h3>
+        <button onclick="resetPassword()">Reset Password</button>
+        <button onclick="toggleAccount()">Suspend / Activate Account</button>
+        <button onclick="verifyKYC()">Verify KYC</button>
+    </div>
+</div>
+
+<!-- ACTIVE INVESTMENTS SECTION -->
+<div id="activeInvestments" class="section">
+    <h3>Active Investments</h3>
+
+    <!-- Investment Table -->
+    <div class="transactions-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Investment Type</th>
+                    <th>Deposit Amount</th>
+                    <th>Duration (days)</th>
+                    <th>Profit Made</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="activeInvestmentTable">
+                <tr><td colspan="6">Loading investments...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- VERIFY KYC SECTION -->
+<div id="verifyKYC" class="section">
+    <h3>Verify KYC Requests</h3>
+
+    <!-- KYC Table -->
+    <div class="kyc-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>ID Type</th>
+                    <th>ID Number</th>
+                    <th>Document</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="kycTableBody">
+                <tr><td colspan="7">Loading KYC requests...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+<!-- DEPOSITS -->
+<div id="deposits" class="section">
+        <h3>Deposit Requests</h3>
+        <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="depositTable"></tbody>
+        </table>
+</div>
+
+<!-- APPROVE DEPOSIT SECTION -->
+<div id="approveDeposits" class="section">
+    <h3>Approve Deposit Requests</h3>
+
+    <div class="approve-deposit-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Amount</th>
+                    <th>Payment Method</th>
+                    <th>Reference</th>
+                    <th>Date</th>
+                    <th>Proof</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="approveDepositTable">
+                <tr><td colspan="8">Loading deposit requests...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- WITHDRAWALS -->
+<div id="withdrawals" class="section">
+        <h3>Withdrawal Requests</h3>
+        <table>
+            <thead><tr><th>User</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="withdrawalTable"></tbody>
+        </table>
+    </div>
+
+    <!-- APPROVE WITHDRAWAL SECTION -->
+  <div id="approveWithdrawals" class="section">
+    <h3>Approve Withdrawal Requests</h3>
+
+    <div class="approve-withdrawal-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Amount</th>
+                    <th>Withdrawal Method</th>
+                    <th>Account / Wallet</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="approveWithdrawalTable">
+                <tr><td colspan="7">Loading withdrawal requests...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PLANS -->
+<div id="plans" class="section">
+      
+          <section id="editPlansSection" class="dashboard-section">
+    <div class="section-header">
+        <h2>Investment Plans</h2>
+        <button class="add-plan-btn" onclick="openAddModal()">
+            + Add New Plan
+         </button>
+    </div>
+
+    <div class="plans-grid" id="plansGrid">
+        <!-- Plans will load here -->
+    </div>
+ </section>
+
+ <!-- EDIT MODAL -->
+ <div class="modal" id="editPlanModal">
+    <div class="modal-content">
+        <h3>Edit Investment Plan</h3>
+
+        <label>Plan Name</label>
+        <input type="text" id="editPlanName">
+
+        <label>Minimum Deposit ($)</label>
+        <input type="number" id="editMinDeposit">
+
+        <label>Maximum Deposit ($)</label>
+        <input type="number" id="editMaxDeposit">
+
+        <label>Duration (Days)</label>
+        <input type="number" id="editDuration">
+
+        <label>Profit (%)</label>
+        <input type="number" id="editProfit">
+
+        <div class="modal-actions">
+            <button class="save-btn" onclick="savePlan()">Save Changes</button>
+            <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+ </div>
+
+
+ <!-- ADD PLAN MODAL -->
+ <div class="modal" id="addPlanModal">
+    <div class="modal-content">
+        <h3>Create New Investment Plan</h3>
+
+        <label>Plan Name</label>
+        <input type="text" id="newPlanName" placeholder="e.g Gold Plan">
+
+        <label>Minimum Deposit ($)</label>
+        <input type="number" id="newMinDeposit">
+
+        <label>Maximum Deposit ($)</label>
+        <input type="number" id="newMaxDeposit">
+
+        <label>Duration (Days)</label>
+        <input type="number" id="newDuration">
+
+        <label>Profit (%)</label>
+        <input type="number" id="newProfit">
+
+        <div class="modal-actions">
+            <button class="save-btn" onclick="addPlan()">Create Plan</button>
+            <button class="cancel-btn" onclick="closeAddModal()">Cancel</button>
+        </div>
+    </div>
+ </div>
+
+</div>
+
+
+<!-- TRANSACTIONS HISTORY -->
+<div id="transactions" class="section">
+
+
+  <section id="transactionsSection" class="dashboard-section">
+
+    <div class="section-header">
+        <h2>All Transactions</h2>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="transaction-summary">
+        <div class="summary-card">
+            <h4>Total Transactions</h4>
+            <p id="totalTransactions">0</p>
+        </div>
+        <div class="summary-card deposit">
+            <h4>Total Deposits</h4>
+            <p id="totalDeposits">$0</p>
+        </div>
+        <div class="summary-card withdrawal">
+            <h4>Total Withdrawals</h4>
+            <p id="totalWithdrawals">$0</p>
+        </div>
+        <div class="summary-card pending">
+            <h4>Pending</h4>
+            <p id="totalPending">0</p>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="transaction-filters">
+        <input type="text" id="searchTransaction" placeholder="Search by username...">
+
+        <select id="filterType">
+            <option value="all">All Types</option>
+            <option value="Deposit">Deposit</option>
+            <option value="Withdrawal">Withdrawal</option>
+        </select>
+
+        <select id="filterStatus">
+            <option value="all">All Status</option>
+            <option value="Approved">Approved</option>
+            <option value="Pending">Pending</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="transactionTable">
+                <tr><td colspan="5">Loading transactions...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>   
+</div>
+
+<!-- REFERRALS -->
+    <div id="referrals" class="section">
+    <h2>Referral System</h2>
+
+    <!-- Current Referral Settings Table -->
+    <div class="referral-table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plan Name</th>
+                    <th>Current Referral %</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="referralTable">
+                <tr><td colspan="3">Loading referral settings...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add / Edit Referral Modal -->
+    <div id="referralModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Edit Referral Percentage</h3>
+            <form id="referralForm">
+                <label for="planName">Plan Name:</label>
+                <input type="text" id="planName" readonly>
+
+                <label for="referralPercent">Referral %:</label>
+                <input type="number" id="referralPercent" min="0" max="100" required>
+
+                <button type="submit">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+    <!-- SITE SETTINGS -->
+<div id="settings" class="section">
+    
+    <div class="settings-box">
+        <!-- Site Name -->
+        <div class="setting-item">
+            <label for="siteName">Site Name</label>
+            <input type="text" id="siteName" placeholder="Enter site name" value="Port-Prime">
+        </div>
+
+        <!-- Upload Logo -->
+        <div class="setting-item">
+            <label for="siteLogo">Upload Logo</label>
+            <input type="file" id="siteLogo" accept="image/*">
+        </div>
+
+        <!-- Payment Wallets -->
+        <div class="setting-item">
+            <label for="paymentWallets">Payment Wallets</label>
+            <textarea id="paymentWallets" placeholder="Enter wallet addresses separated by comma" rows="3">Wallet1, Wallet2</textarea>
+        </div>
+
+        <!-- SMTP Email Settings -->
+        <div class="setting-item">
+            <label for="smtpEmail">SMTP Email</label>
+            <input type="email" id="smtpEmail" placeholder="Enter SMTP email" value="admin@port-prime.com">
+        </div>
+
+        <!-- 2FA Settings -->
+        <div class="setting-item toggle-item">
+            <label>Enable 2FA</label>
+            <input type="checkbox" id="enable2FA">
+        </div>
+
+        <!-- Maintenance Mode -->
+        <div class="setting-item toggle-item">
+            <label>Maintenance Mode</label>
+            <input type="checkbox" id="maintenanceMode">
+        </div>
+
+        <!-- Save Button -->
+        <div class="setting-item">
+            <button id="saveSiteSettings">Save Settings</button>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="script.js"></script>
+</body>
+</html>
